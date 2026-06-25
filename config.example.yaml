@@ -1,0 +1,82 @@
+authorized_network: false
+owner_acknowledgement: false
+
+profile: office-hotspot
+
+# Levels of auditing: forensic, admin_audit, safe_active, safe_passive
+audit_profile: forensic
+
+interfaces:
+  preferred: ["en0", "wlan0", "eth0"]
+
+subnets:
+  - "192.168.1.0/24"
+
+gateway_allowlist:
+  - "192.168.1.1"
+
+dns_allowlist:
+  - "192.168.1.1"
+  - "1.1.1.1"
+  - "8.8.8.8"
+
+sensitive_ports:
+  - 21
+  - 22
+  - 23
+  - 80
+  - 443
+  - 445
+  - 3306
+  - 5432
+  - 6379
+  - 8080
+  - 8443
+  - 8291
+  - 8728
+  - 8729
+  - 3389
+
+scan:
+  timeout_seconds: 1
+  concurrency: 32
+  min_interval_seconds: 60
+  max_hosts_per_run: 256
+
+known_hosts:
+  - ip: "192.168.1.1"
+    label: "gateway-router"
+    role: "router"
+    expected_open_ports: [80, 443]
+
+hotspot:
+  captive_portal_url: "http://192.168.1.1/login"
+  admin_urls:
+    - "http://192.168.1.1/admin"
+  vendor: "MikroTik"
+  log_paths:
+    - "./data/hotspot_auth.log"
+  voucher_policy:
+    min_length: 8
+    require_expiry: true
+    require_single_use: true
+    max_failed_attempts_before_lock: 5
+    lockout_minutes: 10
+    rate_limit_required: true
+
+alerts:
+  cooldown_seconds: 3600
+  webhook:
+    enabled: false
+    url: "https://api.yourdomain.com/alerts"
+  telegram:
+    enabled: false
+    token: "YOUR_TELEGRAM_BOT_TOKEN"
+    chat_id: "YOUR_CHAT_ID"
+
+storage:
+  sqlite_path: "./data/dhng.sqlite3"
+  jsonl_path: "./data/events.jsonl"
+
+reports:
+  output_dir: "./reports"
